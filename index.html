@@ -1,0 +1,1135 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>8小節 アシッドジャズ / ジャズファンク Groovebox</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;1,9..144,500&family=Space+Mono:wght@400;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --wood-dark: #17110c;
+    --wood: #241a12;
+    --wood-light: #2f2116;
+    --panel: #1c150e;
+    --brass: #d9a84e;
+    --brass-bright: #f0c877;
+    --teal: #4f8079;
+    --rust: #bf5233;
+    --cream: #efe4cf;
+    --muted: #8f7f6a;
+    --led-off: #3a2f22;
+  }
+  *{ box-sizing: border-box; }
+  body{
+    margin:0; padding:18px 14px 40px;
+    background:
+      repeating-linear-gradient(90deg, rgba(0,0,0,0.10) 0px, rgba(0,0,0,0.10) 1px, transparent 1px, transparent 34px),
+      radial-gradient(ellipse at 30% -10%, #2a1e13 0%, var(--wood-dark) 55%);
+    color: var(--cream);
+    font-family: 'Inter', sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ---------- Header / brand plate ---------- */
+  .plate{
+    background: linear-gradient(180deg, var(--wood-light), var(--wood));
+    border: 1px solid rgba(0,0,0,0.5);
+    border-radius: 14px;
+    padding: 18px 16px 14px;
+    margin-bottom: 14px;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.05), 0 6px 18px rgba(0,0,0,0.45);
+    text-align:center;
+    position: relative;
+  }
+  .plate::before{
+    content:"";
+    position:absolute; inset: 6px;
+    border: 1px solid rgba(217,168,78,0.15);
+    border-radius: 10px;
+    pointer-events:none;
+  }
+  h1{
+    font-family:'Fraunces', serif;
+    font-weight:700;
+    font-style:italic;
+    font-size: 26px;
+    letter-spacing: 0.3px;
+    margin: 2px 0 2px;
+    color: var(--brass-bright);
+    text-shadow: 0 1px 0 rgba(0,0,0,0.5);
+  }
+  .subtitle{
+    font-family:'Space Mono', monospace;
+    font-size: 10.5px;
+    letter-spacing: 2.5px;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .power-dot{
+    display:inline-block; width:6px; height:6px; border-radius:50%;
+    background: var(--rust); margin-right:6px; vertical-align:middle;
+    box-shadow: 0 0 6px var(--rust);
+    animation: pulse 2.4s ease-in-out infinite;
+  }
+  @keyframes pulse{ 0%,100%{opacity:1;} 50%{opacity:0.35;} }
+
+  /* ---------- Control deck ---------- */
+  #main-controls{
+    display:flex; flex-wrap:wrap; gap:8px; justify-content:center;
+    margin-bottom: 14px;
+  }
+  button{
+    font-family:'Inter', sans-serif;
+    font-weight:600;
+    font-size: 12.5px;
+    letter-spacing: 0.3px;
+    padding: 11px 15px;
+    border-radius: 8px;
+    border: 1px solid rgba(0,0,0,0.4);
+    cursor: pointer;
+    color: var(--cream);
+    background: linear-gradient(180deg, #3a2c1c, #241a10);
+    box-shadow: 0 2px 0 rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.06);
+    transition: transform 0.05s ease;
+  }
+  button:active{ transform: translateY(2px); box-shadow: 0 0 0 rgba(0,0,0,0.5); }
+
+  #playBtn{ background: linear-gradient(180deg, #5c9187, var(--teal)); color:#0d1512; border-color: rgba(0,0,0,0.5); }
+  #recordBtn{ background: linear-gradient(180deg, #d1684a, var(--rust)); color:#1c0d07; }
+  #generateBtn{ background: linear-gradient(180deg, var(--brass-bright), var(--brass)); color:#241708; }
+  #vinylBtn{ background: linear-gradient(180deg, #4a3c2a, #2c2216); }
+  #vinylBtn.on{ background: linear-gradient(180deg, var(--brass-bright), var(--brass)); color:#241708; }
+  #clearBtn{ background: linear-gradient(180deg, #4a4038, #2c2620); }
+
+  .bpm-readout{
+    font-family:'Space Mono', monospace;
+    font-size: 12px;
+    color: var(--brass-bright);
+    background: #0d0a06;
+    border: 1px solid rgba(0,0,0,0.6);
+    border-radius: 8px;
+    padding: 10px 12px;
+    display:flex; align-items:center; gap:8px;
+    box-shadow: inset 0 2px 6px rgba(0,0,0,0.6);
+  }
+  .bpm-readout button{
+    padding: 3px 8px; font-size: 12px; border-radius:5px;
+    background: #241a10; box-shadow:none;
+  }
+
+  /* ---------- Sections ---------- */
+  .section{
+    background: var(--panel);
+    border: 1px solid rgba(0,0,0,0.5);
+    border-radius: 12px;
+    padding: 14px;
+    margin-bottom: 12px;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.03), 0 4px 12px rgba(0,0,0,0.3);
+  }
+  .section-title{
+    font-family:'Space Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 1.8px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 10px;
+  }
+
+  /* ---------- Pattern tabs (tape-selector style) ---------- */
+  #pattern-tabs{ display:flex; gap:5px; flex-wrap:wrap; }
+  .pattern-tab{
+    font-family:'Space Mono', monospace;
+    padding: 7px 12px; font-size: 12px;
+    background:#241a10; color: var(--muted);
+    border-radius: 5px; cursor:pointer;
+    border: 1px solid rgba(0,0,0,0.5);
+  }
+  .pattern-tab.active{
+    background: var(--brass); color:#241708; font-weight:700;
+    box-shadow: 0 0 8px rgba(217,168,78,0.5);
+  }
+
+  /* ---------- 8-bar arrangement (LED strip) ---------- */
+  #arrangement{ display:flex; gap:6px; flex-wrap:wrap; justify-content:center; }
+  .bar-slot{
+    width: 54px; height: 54px;
+    background: #100c08;
+    border: 2px solid var(--led-off);
+    border-radius: 8px;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    cursor:pointer;
+    font-family:'Space Mono', monospace;
+    color: var(--cream);
+    position: relative;
+    transition: border-color 0.1s, box-shadow 0.1s;
+  }
+  .bar-slot:hover{ border-color: var(--teal); }
+  .bar-slot .barnum{ font-size:8px; color: var(--muted); position:absolute; top:4px; left:6px; }
+  .bar-slot .patname{ font-size:16px; font-weight:700; color: var(--brass-bright); }
+  .bar-slot.playing{
+    border-color: var(--brass-bright);
+    box-shadow: 0 0 14px rgba(240,200,119,0.65);
+    background: #1e1608;
+  }
+
+  /* ---------- Sequencer grid ---------- */
+  #sequencer{ }
+  .step-labels{ display:flex; margin-left: 98px; margin-bottom:6px; }
+  .step-labels > div{ width: 24px; text-align:center; font-size:9px; color: var(--muted); font-family:'Space Mono', monospace; }
+  .step-labels > div.beat{ color: var(--brass); }
+  .track-row{ display:flex; align-items:center; margin-bottom: 9px; gap: 10px; }
+  .track-label{ width: 88px; font-size: 12.5px; font-weight:600; font-family:'Inter',sans-serif; }
+  .track-sub{ display:block; font-size:9px; font-weight:400; color: var(--muted); font-family:'Space Mono', monospace; letter-spacing: 0.5px; }
+  .steps{ display:grid; grid-template-columns: repeat(16, 24px); gap: 4px; }
+  .step{
+    width: 24px; height: 24px;
+    background: #100c08;
+    border: 2px solid var(--led-off);
+    border-radius: 5px;
+    cursor: pointer;
+  }
+  .step.beat-line{ border-left: 2px solid rgba(217,168,78,0.35); }
+  .step.active{
+    border-color: #fff;
+    background: var(--active-color);
+    box-shadow: 0 0 8px var(--active-color);
+  }
+  .step.playing{
+    transform: scale(1.18);
+    box-shadow: 0 0 14px #fff, 0 0 4px var(--active-color);
+  }
+
+  /* ベース専用：音程の高さを縦位置で見せるミニ・ピアノロール表示 */
+  .step.bass-step{ position: relative; background: #100c08; border-color: var(--led-off); }
+  .step.bass-step .bass-dot{
+    display:none;
+    position:absolute; left:50%; width: 12px; height: 6px;
+    border-radius: 3px; transform: translate(-50%, -50%);
+    background: var(--active-color, #7986cb);
+    box-shadow: 0 0 6px var(--active-color, #7986cb);
+  }
+  .step.bass-step.active .bass-dot{ display:block; }
+  .step.bass-step.active{ border-color: rgba(121,134,203,0.35); }
+  .step.bass-step .root-line{
+    position:absolute; left:2px; right:2px; top:50%; height:1px;
+    background: rgba(217,168,78,0.18); pointer-events:none;
+  }
+  .step.bass-step .bass-dot.bass-ghost{
+    width: 6px; height: 6px; border-radius: 50%;
+    background: var(--muted); box-shadow: none; opacity: 0.55;
+  }
+  .step.bass-step .bass-dot.bass-jump{
+    width: 14px; height: 8px; border-radius: 2px;
+    background: var(--rust); box-shadow: 0 0 8px var(--rust);
+  }
+
+  .status{
+    text-align:center; margin-top: 10px;
+    font-family:'Space Mono', monospace;
+    font-size: 11.5px; color: var(--muted);
+    letter-spacing: 0.3px;
+  }
+
+  @media (max-width: 480px){
+    .steps{ grid-template-columns: repeat(16, 18px); }
+    .step{ width:18px; height:18px; }
+    .step-labels{ margin-left: 78px; }
+    .step-labels > div{ width:18px; }
+    .track-label{ width: 70px; font-size: 11px; }
+    .bar-slot{ width:42px; height:42px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="plate">
+  <div class="subtitle"><span class="power-dot"></span>FUNKY JAZZ GROOVE ENGINE</div>
+  <h1>8小節 アシッドジャズ / ジャズファンク Groovebox</h1>
+  <div class="subtitle">8 パターン &middot; 8小節アレンジメント &middot; Clavinet / ファンクベース内蔵</div>
+</div>
+
+<div id="main-controls">
+  <button id="playBtn">▶ 8小節再生</button>
+  <button id="recordBtn">● 録音して保存</button>
+  <button id="formatToggleBtn">形式: WAV</button>
+  <button id="generateBtn">ジャミロクアイ風 アシッドジャズ生成</button>
+  <button id="vinylBtn" class="on">◉ ヴィンテージ質感</button>
+  <button id="clearBtn">全部クリア</button>
+  <div class="bpm-readout">
+    <button id="bpmDown">−</button>
+    <span id="bpmValue">95</span> BPM
+    <button id="bpmUp">+</button>
+    <span id="swingReadout" style="margin-left:6px; color: var(--muted);"></span>
+  </div>
+</div>
+
+<div class="section">
+  <div class="section-title">コード進行（ジャズファンク風）</div>
+  <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+    <button id="chordRandomBtn">🎲 コード進行をランダム生成</button>
+  </div>
+  <p id="chordLabel" style="font-family:'Space Mono', monospace; font-size:12px; color: var(--brass-bright); margin: 10px 2px 0;">—</p>
+</div>
+
+<div class="section">
+  <div class="section-title">編集中のパターン（クリックで切り替え）</div>
+  <div id="pattern-tabs"></div>
+</div>
+
+<div class="section">
+  <div class="section-title">8小節のアレンジメント（クリックでパターンを切り替え）</div>
+  <div id="arrangement"></div>
+</div>
+
+<div class="section" id="sequencer-section">
+  <div class="section-title">ステップグリッド（16分音符 × 1小節）</div>
+  <div id="sequencer"></div>
+</div>
+
+<p class="status" id="status">パターンを編集 → アレンジメントで配置 → 再生で8小節のグルーヴが流れます</p>
+
+<script>
+// ==================== データ構造 ====================
+let audioCtx, masterGain, warmthFilter, saturator, outputGain, vinylNoiseSource, vinylNoiseGain;
+let isPlaying = false;
+let currentStep = 0;
+let currentBar = 0;
+let bpm = 95;
+let isRecording = false;
+let mediaRecorder, recordedChunks = [];
+let recordFormat = 'wav';
+let scriptNode, silentGain, recordedSamples = [];
+let vinylOn = true;
+
+const PATTERN_KEYS = ['A','B','C','D','E','F','G','H'];
+let currentPatternKey = 'A';
+const BAR_COUNT = 8;
+
+let patterns = {};
+PATTERN_KEYS.forEach(key => {
+  patterns[key] = {
+    kick:   new Array(16).fill(false),
+    snare:  new Array(16).fill(false),
+    hihat:  new Array(16).fill(false),
+    bass:   new Array(16).fill(null),
+    clav:   new Array(16).fill(false),
+  };
+});
+
+// 8小節のアレンジメント
+let arrangement = new Array(BAR_COUNT).fill('A');
+
+const tracks = [
+  { id: 'kick',   name: 'キック',       sub: 'FUNK PUNCH',  color: '#c8543a' },
+  { id: 'snare',  name: 'スネア',       sub: 'TIGHT GHOST', color: '#5c9187' },
+  { id: 'hihat',  name: 'ハイハット',   sub: 'CRISP SYNC',  color: '#d9a84e' },
+  { id: 'bass',   name: 'ベース',       sub: 'FUNK WALK', color: '#7986cb' },
+  { id: 'clav',   name: 'クラヴ',      sub: 'FUNK COMP', color: '#c77fd6' },
+];
+
+// 各パターンに対応するジャズファンク・コード進行
+let chordBank = {};
+function chordFor(key){
+  const idx = PATTERN_KEYS.indexOf(key) % 4;
+  return chordBank[['A','B','C','D'][idx]];
+}
+
+// ---- ランダム・コード進行ジェネレーター（ジャズファンク特化） ----
+const CHROMATIC = ['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
+const ROOT_POOL = [
+  { idx: 0, freq: 130.81 }, { idx: 2, freq: 146.83 }, { idx: 3, freq: 155.56 },
+  { idx: 4, freq: 164.81 }, { idx: 5, freq: 174.61 }, { idx: 7, freq: 196.00 },
+  { idx: 8, freq: 207.65 }, { idx: 9, freq: 220.00 }, { idx: 10, freq: 233.08 },
+  { idx: 11, freq: 246.94 }, { idx: 0, freq: 261.63 }, { idx: 2, freq: 293.66 },
+];
+const CHORD_QUALITIES = {
+  dom9:   { tensionIntervals: [4, 10, 14, 17], suffix: '9' },
+  m9:     { tensionIntervals: [3, 10, 14, 17], suffix: 'm9' },
+  maj9:   { tensionIntervals: [4, 11, 14, 18], suffix: 'maj9' },
+  dom13:  { tensionIntervals: [4, 10, 14, 21], suffix: '13' },
+  m7:     { tensionIntervals: [3, 10, 14, 17], suffix: 'm7' },
+  maj7:   { tensionIntervals: [4, 11, 14, 18], suffix: 'maj7' },
+};
+const CHORD_MOODS = [
+  { name: 'グルーヴィ・ファンク', degrees: [{ d: 0, q: 'dom9' }, { d: 5, q: 'm7' }, { d: 0, q: 'dom9' }, { d: 7, q: 'dom9' }] },
+  { name: 'アシッド・ジャズ', degrees: [{ d: 0, q: 'm9' }, { d: 5, q: 'dom9' }, { d: 0, q: 'maj7' }, { d: 3, q: 'm7' }] },
+  { name: 'ジャジー・ファンク', degrees: [{ d: 0, q: 'dom13' }, { d: 5, q: 'm9' }, { d: 7, q: 'dom9' }, { d: 0, q: 'maj9' }] },
+  { name: 'コズミック・グルーヴ', degrees: [{ d: 0, q: 'm7' }, { d: 5, q: 'dom9' }, { d: 0, q: 'm7' }, { d: 7, q: 'dom13' }] },
+];
+
+function buildChord(rootFreq, rootChromIdx, deg, qualityKey) {
+  const q = CHORD_QUALITIES[qualityKey];
+  const chordRootFreq = rootFreq * Math.pow(2, deg / 12);
+  const tensions = q.tensionIntervals.map(iv => chordRootFreq * Math.pow(2, iv / 12));
+  const noteName = CHROMATIC[(rootChromIdx + deg) % 12];
+  return { root: chordRootFreq, tensions, label: noteName + q.suffix };
+}
+
+function randomizeChordProgression() {
+  const root = ROOT_POOL[Math.floor(Math.random() * ROOT_POOL.length)];
+  const mood = CHORD_MOODS[Math.floor(Math.random() * CHORD_MOODS.length)];
+  const labels = [];
+  ['A', 'B', 'C', 'D'].forEach((key, i) => {
+    const deg = mood.degrees[i];
+    const chord = buildChord(root.freq, root.idx, deg.d, deg.q);
+    chordBank[key] = chord;
+    labels.push(chord.label);
+  });
+  const label = document.getElementById('chordLabel');
+  if (label) label.textContent = `${mood.name}： ${labels.join(' → ')}`;
+  const status = document.getElementById('status');
+  if (status) status.textContent = 'コード進行をランダムに変更しました。同じグルーヴのまま雰囲気だけ変わります';
+}
+
+// ファンクベースが動き回る音域（半音オフセット）
+const bassScaleSteps = [-5, -2, 0, 3, 5, 7, 10, 12];
+const BASS_ROOT_IDX = 2;
+const BASS_LABELS = ['♭5↓','♭2↓','R','m3','4','5','♭7','8'];
+
+// ==================== Audio エンジン ====================
+function getAudioContext() {
+  if (!audioCtx) {
+    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    masterGain = audioCtx.createGain();
+    masterGain.gain.value = 0.9;
+
+    warmthFilter = audioCtx.createBiquadFilter();
+    warmthFilter.type = 'lowpass';
+    warmthFilter.frequency.value = 8200;
+    warmthFilter.Q.value = 0.3;
+
+    saturator = audioCtx.createWaveShaper();
+    saturator.curve = makeSaturationCurve(14);
+    saturator.oversample = '2x';
+
+    outputGain = audioCtx.createGain();
+    outputGain.gain.value = 0.95;
+
+    masterGain.connect(warmthFilter);
+    warmthFilter.connect(saturator);
+    saturator.connect(outputGain);
+    outputGain.connect(audioCtx.destination);
+
+    setupVinylNoise();
+  }
+  return audioCtx;
+}
+
+function makeSaturationCurve(amount) {
+  const n = 1024;
+  const curve = new Float32Array(n);
+  for (let i = 0; i < n; i++) {
+    const x = (i * 2) / n - 1;
+    curve[i] = Math.tanh(x * (1 + amount * 0.05)) / Math.tanh(1 + amount * 0.05);
+  }
+  return curve;
+}
+
+function setupVinylNoise(){
+  const bufferSize = audioCtx.sampleRate * 2;
+  const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+  const data = buffer.getChannelData(0);
+  let lastOut = 0;
+  for (let i = 0; i < bufferSize; i++) {
+    const white = Math.random() * 2 - 1;
+    const crackle = Math.random() > 0.9985 ? (Math.random() * 2 - 1) * 0.6 : 0;
+    lastOut = (lastOut + 0.02 * white) / 1.02;
+    data[i] = lastOut * 3 + crackle;
+  }
+  vinylNoiseSource = audioCtx.createBufferSource();
+  vinylNoiseSource.buffer = buffer;
+  vinylNoiseSource.loop = true;
+
+  const vinylFilter = audioCtx.createBiquadFilter();
+  vinylFilter.type = 'highpass';
+  vinylFilter.frequency.value = 2200;
+
+  vinylNoiseGain = audioCtx.createGain();
+  vinylNoiseGain.gain.value = vinylOn ? 0.018 : 0.0;
+
+  vinylNoiseSource.connect(vinylFilter);
+  vinylFilter.connect(vinylNoiseGain);
+  vinylNoiseGain.connect(outputGain);
+  vinylNoiseSource.start();
+}
+
+async function ensureAudio() {
+  const ctx = getAudioContext();
+  if (ctx.state === 'suspended') await ctx.resume();
+}
+
+// ---- キック：ファンクパンチ ----
+function playKick(time) {
+  const ctx = audioCtx;
+  const osc = ctx.createOscillator(); osc.type = 'sine';
+  osc.frequency.setValueAtTime(125, time);
+  osc.frequency.exponentialRampToValueAtTime(42, time + 0.22);
+  const gain = ctx.createGain();
+  gain.gain.setValueAtTime(1.4, time);
+  gain.gain.exponentialRampToValueAtTime(0.001, time + 0.48);
+  osc.connect(gain); gain.connect(masterGain);
+  osc.start(time); osc.stop(time + 0.55);
+}
+
+// ---- スネア：タイトでゴースト感 ----
+function playSnare(time) {
+  const ctx = audioCtx;
+  const noise = ctx.createBufferSource();
+  const buffer = ctx.createBuffer(1, ctx.sampleRate * 0.32, ctx.sampleRate);
+  const data = buffer.getChannelData(0);
+  for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+  noise.buffer = buffer;
+  const f = ctx.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 1350; f.Q.value = 0.9;
+  const g = ctx.createGain();
+  g.gain.setValueAtTime(0.48, time);
+  g.gain.exponentialRampToValueAtTime(0.001, time + 0.26);
+  const osc = ctx.createOscillator(); osc.type = 'triangle'; osc.frequency.value = 175;
+  const og = ctx.createGain();
+  og.gain.setValueAtTime(0.38, time);
+  og.gain.exponentialRampToValueAtTime(0.001, time + 0.18);
+  noise.connect(f); f.connect(g); g.connect(masterGain);
+  osc.connect(og); og.connect(masterGain);
+  noise.start(time); osc.start(time); osc.stop(time + 0.28);
+}
+
+// ---- ハイハット：クリスプ ----
+function playHiHat(time) {
+  const ctx = audioCtx;
+  const noise = ctx.createBufferSource();
+  const buffer = ctx.createBuffer(1, ctx.sampleRate * 0.08, ctx.sampleRate);
+  const data = buffer.getChannelData(0);
+  for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+  noise.buffer = buffer;
+  const f = ctx.createBiquadFilter(); f.type = 'highpass'; f.frequency.value = 7500;
+  const g = ctx.createGain();
+  g.gain.setValueAtTime(0.26, time);
+  g.gain.exponentialRampToValueAtTime(0.001, time + 0.055);
+  noise.connect(f); f.connect(g); g.connect(masterGain); noise.start(time);
+}
+
+// ---- ベース：ファンクウォーキングベース ----
+// val は数値(スケール度数idx) / 'ghost'(ゴーストノート) / 'jumpUp'|'jumpDown'(オクターブ・スライド)
+function playBass(time, patKey, val) {
+  if (val === 'ghost') { playBassGhost(time); return; }
+  if (val === 'jumpUp' || val === 'jumpDown') { playBassOctaveJump(time, patKey, val === 'jumpUp'); return; }
+
+  const ctx = audioCtx;
+  const chord = chordFor(patKey);
+  const rootFreq = chord.root / 2;
+  const semitones = bassScaleSteps[val !== undefined && val !== null ? val : BASS_ROOT_IDX];
+  const freq = rootFreq * Math.pow(2, semitones / 12);
+
+  const osc = ctx.createOscillator(); osc.type = 'sawtooth';
+  osc.frequency.setValueAtTime(freq * 1.02, time);
+  osc.frequency.exponentialRampToValueAtTime(freq, time + 0.04);
+  const sub = ctx.createOscillator(); sub.type = 'sine'; sub.frequency.value = freq * 0.5;
+  const f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 1050; f.Q.value = 0.55;
+  const g = ctx.createGain();
+  g.gain.setValueAtTime(0.001, time);
+  g.gain.linearRampToValueAtTime(0.65, time + 0.01);
+  g.gain.exponentialRampToValueAtTime(0.001, time + 0.52);
+  osc.connect(f); sub.connect(f); f.connect(g); g.connect(masterGain);
+  osc.start(time); sub.start(time);
+  osc.stop(time + 0.55); sub.stop(time + 0.55);
+}
+
+// ---- ゴーストノート：指弾きの「プッ」というアタックノイズだけの超短デケイ ----
+function playBassGhost(time) {
+  const ctx = audioCtx;
+  const noise = ctx.createBufferSource();
+  const buffer = ctx.createBuffer(1, ctx.sampleRate * 0.045, ctx.sampleRate);
+  const data = buffer.getChannelData(0);
+  for (let i = 0; i < data.length; i++) data[i] = (Math.random() * 2 - 1) * 0.55;
+  noise.buffer = buffer;
+  const f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 620;
+  const g = ctx.createGain();
+  g.gain.setValueAtTime(0.13, time);
+  g.gain.exponentialRampToValueAtTime(0.001, time + 0.04);
+  noise.connect(f); f.connect(g); g.connect(masterGain);
+  noise.start(time);
+}
+
+// ---- オクターブ・ジャンプ・スライド：小節末尾から次の小節頭へ滑り込む ----
+function playBassOctaveJump(time, patKey, goingUp) {
+  const ctx = audioCtx;
+  const chord = chordFor(patKey);
+  const rootFreq = chord.root / 2;
+  const startFreq = goingUp ? rootFreq : rootFreq * 2;
+  const endFreq = goingUp ? rootFreq * 2 : rootFreq;
+
+  const osc = ctx.createOscillator(); osc.type = 'sawtooth';
+  osc.frequency.setValueAtTime(startFreq, time);
+  osc.frequency.exponentialRampToValueAtTime(endFreq, time + 0.14);
+  const sub = ctx.createOscillator(); sub.type = 'sine';
+  sub.frequency.setValueAtTime(startFreq * 0.5, time);
+  sub.frequency.exponentialRampToValueAtTime(endFreq * 0.5, time + 0.14);
+  const f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 1200; f.Q.value = 0.5;
+  const g = ctx.createGain();
+  g.gain.setValueAtTime(0.001, time);
+  g.gain.linearRampToValueAtTime(0.6, time + 0.015);
+  g.gain.exponentialRampToValueAtTime(0.001, time + 0.32);
+  osc.connect(f); sub.connect(f); f.connect(g); g.connect(masterGain);
+  osc.start(time); sub.start(time);
+  osc.stop(time + 0.36); sub.stop(time + 0.36);
+}
+
+// ---- クラヴ（Clavinet）：オートワウ的なバンドパス・スイープを持つパーカッシブなファンク・コンピング ----
+// ベースがルートを支えている前提で、ルートを含まないテンション4音をタイトなストラムで刻む
+function playClavNote(time, freq, velocity, delay) {
+  const ctx = audioCtx;
+  const t0 = time + delay;
+
+  const osc = ctx.createOscillator(); osc.type = 'square'; osc.frequency.value = freq;
+  const osc2 = ctx.createOscillator(); osc2.type = 'sawtooth'; osc2.frequency.value = freq * 1.004;
+
+  const filter = ctx.createBiquadFilter();
+  filter.type = 'bandpass';
+  filter.Q.value = 3.2;
+  filter.frequency.setValueAtTime(420, t0);
+  filter.frequency.exponentialRampToValueAtTime(2600, t0 + 0.025);
+  filter.frequency.exponentialRampToValueAtTime(650, t0 + 0.16);
+
+  const mix = ctx.createGain(); mix.gain.value = 0.5;
+  osc.connect(mix); osc2.connect(mix); mix.connect(filter);
+
+  const ampEnv = ctx.createGain();
+  ampEnv.gain.setValueAtTime(0.0001, t0);
+  ampEnv.gain.linearRampToValueAtTime(velocity, t0 + 0.004); // 速いアタック
+  ampEnv.gain.exponentialRampToValueAtTime(0.001, t0 + 0.2); // 短いディケイ = パーカッシブ
+
+  filter.connect(ampEnv); ampEnv.connect(masterGain);
+
+  osc.start(t0); osc2.start(t0);
+  osc.stop(t0 + 0.24); osc2.stop(t0 + 0.24);
+}
+
+function playClav(time, patKey) {
+  const chord = chordFor(patKey);
+  chord.tensions.forEach((freq, i) => {
+    playClavNote(time, freq, 0.3 - i * 0.03, i * 0.004);
+  });
+}
+
+function playSoundForTrack(trackId, time, patKey, noteValue) {
+  if (trackId === 'kick') playKick(time);
+  else if (trackId === 'snare') playSnare(time);
+  else if (trackId === 'hihat') playHiHat(time);
+  else if (trackId === 'bass') playBass(time, patKey, noteValue);
+  else if (trackId === 'clav') playClav(time, patKey);
+}
+
+// ---- うねうね動くファンク・ウォーキングベースラインをランダムウォークで生成 ----
+function generateWalkingBassLine(patternIdx) {
+  const arr = new Array(16).fill(null);
+  arr[0] = BASS_ROOT_IDX;
+
+  let idx = BASS_ROOT_IDX;
+  const density = 0.6 + (patternIdx % 4) * 0.03;
+
+  for (let s = 1; s < 16; s++) {
+    if (s === 15) {
+      if (Math.random() < 0.4) {
+        arr[15] = Math.random() < 0.5 ? 'jumpUp' : 'jumpDown';
+        continue;
+      }
+    }
+
+    const onBeat = (s % 4 === 0);
+    const prob = onBeat ? 0.55 : density * (Math.random() < 0.55 ? 0.85 : 0.5);
+    if (Math.random() >= prob) {
+      if (Math.random() < 0.18) arr[s] = 'ghost';
+      continue;
+    }
+
+    const roll = Math.random();
+    if (roll < 0.45) {
+      idx += Math.random() < 0.5 ? 1 : -1;
+    } else if (roll < 0.75) {
+      idx += Math.random() < 0.5 ? 2 : -2;
+    } else if (roll < 0.9) {
+      idx = BASS_ROOT_IDX;
+    } else {
+      idx = idx > BASS_ROOT_IDX ? BASS_ROOT_IDX - 1 : bassScaleSteps.length - 1;
+    }
+    idx = Math.max(0, Math.min(bassScaleSteps.length - 1, idx));
+    arr[s] = idx;
+  }
+  return arr;
+}
+
+// 8パターンそれぞれに違う個性を持たせる
+const PATTERN_VARIATIONS = [
+  { kickOffset: 0, snareGhost: true,  hatDensity: 0.65, kickExtra: 0.5,  clavDensity: 0.35 }, // A: Verse
+  { kickOffset: 1, snareGhost: true,  hatDensity: 0.78, kickExtra: 0.6,  clavDensity: 0.45 }, // B: Pre
+  { kickOffset: 0, snareGhost: false, hatDensity: 0.72, kickExtra: 0.7,  clavDensity: 0.55 }, // C: Chorus/Hook
+  { kickOffset: 2, snareGhost: true,  hatDensity: 0.85, kickExtra: 0.65, clavDensity: 0.6  }, // D: Turn
+  { kickOffset: 0, snareGhost: false, hatDensity: 0.4,  kickExtra: 0.25, clavDensity: 0.2  }, // E: Breakdown
+  { kickOffset: 3, snareGhost: true,  hatDensity: 0.9,  kickExtra: 0.75, clavDensity: 0.7,  extraSnareFill: true }, // F: Groove/Funk vamp
+  { kickOffset: 1, snareGhost: true,  hatDensity: 0.82, kickExtra: 0.55, clavDensity: 0.65, extraSnareFill: true }, // G: Fill
+  { kickOffset: 0, snareGhost: false, hatDensity: 0.45, kickExtra: 0.3,  clavDensity: 0.25 }, // H: Outro
+];
+
+// 8小節の構成テンプレート・プール
+const ARRANGEMENT_TEMPLATES = [
+  ['A','A','B','B','C','C','D','D'],
+  ['A','B','A','B','C','C','D','D'],
+  ['E','A','A','B','C','C','H','D'],
+  ['A','A','B','C','C','D','C','D'],
+  ['A','B','C','D','E','F','G','H'],
+  ['F','A','B','C','C','G','D','H'],
+  ['A','A','A','B','C','C','C','D'],
+  ['E','B','C','F','C','G','D','H'],
+];
+
+// ==================== アシッドジャズ / ジャズファンク自動生成 ====================
+function generateAcidJazzGroove() {
+  const variations = PATTERN_VARIATIONS;
+
+  PATTERN_KEYS.forEach((key, idx) => {
+    const p = patterns[key];
+    Object.keys(p).forEach(k => p[k].fill(false));
+    const v = variations[idx];
+
+    p.snare[4] = true; p.snare[12] = true;
+    if (v.snareGhost && Math.random() > 0.4) p.snare[6] = true;
+    if (v.snareGhost && Math.random() > 0.5) p.snare[14] = true;
+    if (v.extraSnareFill) {
+      if (Math.random() > 0.4) p.snare[2] = true;
+      if (Math.random() > 0.4) p.snare[10] = true;
+    }
+
+    p.kick[0] = true;
+    if (Math.random() < v.kickExtra) p.kick[3 + v.kickOffset] = true;
+    if (Math.random() < v.kickExtra * 0.8) p.kick[8] = true;
+    if (Math.random() < v.kickExtra * 0.7) p.kick[11] = true;
+    if (Math.random() < v.kickExtra * 0.5) p.kick[14] = true; // ファンクらしい裏キック
+
+    for (let s = 0; s < 16; s++) {
+      if (s % 2 === 1 && Math.random() < v.hatDensity) p.hihat[s] = true;
+    }
+
+    p.bass = generateWalkingBassLine(idx);
+
+    // クラヴ：チキンスクラッチ風の細かい刻み（頭は空けてベースを立たせる）
+    for (let s = 1; s < 16; s++) {
+      if (Math.random() < v.clavDensity) p.clav[s] = true;
+    }
+  });
+
+  const template = ARRANGEMENT_TEMPLATES[Math.floor(Math.random() * ARRANGEMENT_TEMPLATES.length)];
+  arrangement = template.slice();
+
+  refreshAllUI();
+  document.getElementById('status').textContent = 'ジャミロクアイ風のアシッドジャズ・グルーヴを生成しました！ 再生してみてください';
+}
+
+// ==================== UI ====================
+function createPatternTabs() {
+  const container = document.getElementById('pattern-tabs');
+  container.innerHTML = '';
+  PATTERN_KEYS.forEach(key => {
+    const tab = document.createElement('div');
+    tab.className = 'pattern-tab';
+    tab.textContent = key;
+    if (key === currentPatternKey) tab.classList.add('active');
+    tab.onclick = () => {
+      currentPatternKey = key;
+      createPatternTabs();
+      createSequencer();
+    };
+    container.appendChild(tab);
+  });
+}
+
+function createArrangement() {
+  const container = document.getElementById('arrangement');
+  container.innerHTML = '';
+  arrangement.forEach((pat, index) => {
+    const slot = document.createElement('div');
+    slot.className = 'bar-slot';
+    slot.innerHTML = `<span class="barnum">${index + 1}</span><span class="patname">${pat}</span>`;
+    slot.onclick = () => {
+      const currentIdx = PATTERN_KEYS.indexOf(pat);
+      const nextIdx = (currentIdx + 1) % PATTERN_KEYS.length;
+      arrangement[index] = PATTERN_KEYS[nextIdx];
+      createArrangement();
+    };
+    container.appendChild(slot);
+  });
+}
+
+function createSequencer() {
+  const container = document.getElementById('sequencer');
+  container.innerHTML = '';
+
+  const labels = document.createElement('div');
+  labels.className = 'step-labels';
+  for (let i = 0; i < 16; i++) {
+    const d = document.createElement('div');
+    d.textContent = i + 1;
+    if (i % 4 === 0) d.classList.add('beat');
+    labels.appendChild(d);
+  }
+  container.appendChild(labels);
+
+  const currentPattern = patterns[currentPatternKey];
+
+  tracks.forEach(track => {
+    const row = document.createElement('div');
+    row.className = 'track-row';
+
+    const label = document.createElement('div');
+    label.className = 'track-label';
+    label.style.color = track.color;
+    label.innerHTML = `${track.name}<span class="track-sub">${track.sub}</span>`;
+    row.appendChild(label);
+
+    const stepsDiv = document.createElement('div');
+    stepsDiv.className = 'steps';
+
+    for (let s = 0; s < 16; s++) {
+      const btn = document.createElement('button');
+      btn.className = 'step';
+      if (s % 4 === 0) btn.classList.add('beat-line');
+      btn.dataset.step = s;
+      btn.style.setProperty('--active-color', track.color);
+
+      if (track.id === 'bass') {
+        btn.classList.add('bass-step');
+        const rootLine = document.createElement('div');
+        rootLine.className = 'root-line';
+        btn.appendChild(rootLine);
+        const dot = document.createElement('div');
+        dot.className = 'bass-dot';
+        btn.appendChild(dot);
+
+        const setBassVisual = () => {
+          const val = currentPattern.bass[s];
+          dot.className = 'bass-dot';
+          if (val === null || val === undefined) {
+            btn.classList.remove('active');
+            btn.title = '';
+          } else if (val === 'ghost') {
+            btn.classList.add('active');
+            dot.classList.add('bass-ghost');
+            dot.style.top = '50%';
+            btn.title = 'ゴーストノート';
+          } else if (val === 'jumpUp' || val === 'jumpDown') {
+            btn.classList.add('active');
+            dot.classList.add('bass-jump');
+            dot.style.top = val === 'jumpUp' ? '15%' : '85%';
+            btn.title = val === 'jumpUp' ? 'オクターブ・スライド（上）' : 'オクターブ・スライド（下）';
+          } else {
+            btn.classList.add('active');
+            const topPct = 100 - (val / (bassScaleSteps.length - 1)) * 100;
+            dot.style.top = topPct + '%';
+            btn.title = BASS_LABELS[val];
+          }
+        };
+        setBassVisual();
+
+        btn.onclick = () => {
+          const val = currentPattern.bass[s];
+          const next = (typeof val === 'number') ? val + 1 : 0;
+          currentPattern.bass[s] = next >= bassScaleSteps.length ? null : next;
+          setBassVisual();
+        };
+      } else {
+        if (currentPattern[track.id][s]) {
+          btn.classList.add('active');
+        }
+        btn.onclick = () => {
+          currentPattern[track.id][s] = !currentPattern[track.id][s];
+          btn.classList.toggle('active', !!currentPattern[track.id][s]);
+        };
+      }
+      stepsDiv.appendChild(btn);
+    }
+    row.appendChild(stepsDiv);
+    container.appendChild(row);
+  });
+}
+
+function refreshAllUI() {
+  createPatternTabs();
+  createArrangement();
+  createSequencer();
+}
+
+// ==================== 再生（スウィング付きルックアヘッド・スケジューラ） ====================
+let schedulerHandle = null;
+let nextStepTime = 0;
+let scheduleStepIndex = 0;
+let scheduleBarIndex = 0;
+let uiQueue = [];
+const lookaheadMs = 25;
+const scheduleAheadTime = 0.12;
+
+// スウィング率をBPMに連動させる：遅いテンポほどハネを強め、速いテンポほどタイトに
+const SWING_MIN_BPM = 70, SWING_MAX_BPM = 140;
+const SWING_MAX = 0.16, SWING_MIN = 0.09;
+function currentSwingAmount() {
+  const t = Math.max(0, Math.min(1, (bpm - SWING_MIN_BPM) / (SWING_MAX_BPM - SWING_MIN_BPM)));
+  return SWING_MAX - t * (SWING_MAX - SWING_MIN);
+}
+function updateSwingReadout() {
+  const el = document.getElementById('swingReadout');
+  if (el) el.textContent = `/ Swing ${Math.round(currentSwingAmount() * 100)}%`;
+}
+
+function stepSeconds() { return 60 / bpm / 4; }
+
+function scheduleStep(stepNum, barNum, time) {
+  const patKey = arrangement[barNum];
+  const pat = patterns[patKey];
+  tracks.forEach(track => {
+    const val = pat[track.id][stepNum];
+    const isOn = track.id === 'bass' ? (val !== null && val !== undefined) : !!val;
+    if (isOn) playSoundForTrack(track.id, time, patKey, val);
+  });
+  uiQueue.push({ stepNum, barNum, time });
+}
+
+function advanceScheduler() {
+  scheduleStepIndex++;
+  if (scheduleStepIndex >= 16) {
+    scheduleStepIndex = 0;
+    scheduleBarIndex = (scheduleBarIndex + 1) % BAR_COUNT;
+  }
+}
+
+function schedulerLoop() {
+  while (nextStepTime < audioCtx.currentTime + scheduleAheadTime) {
+    const swing = (scheduleStepIndex % 2 === 1) ? stepSeconds() * currentSwingAmount() : 0;
+    scheduleStep(scheduleStepIndex, scheduleBarIndex, nextStepTime + swing);
+    nextStepTime += stepSeconds();
+    advanceScheduler();
+  }
+  schedulerHandle = setTimeout(schedulerLoop, lookaheadMs);
+}
+
+let uiRafHandle = null;
+function uiLoop() {
+  const now = audioCtx.currentTime;
+  while (uiQueue.length && uiQueue[0].time <= now) {
+    const ev = uiQueue.shift();
+    currentStep = ev.stepNum;
+    currentBar = ev.barNum;
+    highlightUI();
+  }
+  uiRafHandle = requestAnimationFrame(uiLoop);
+}
+
+function highlightUI() {
+  document.querySelectorAll('.step.playing').forEach(el => el.classList.remove('playing'));
+  document.querySelectorAll('.bar-slot.playing').forEach(el => el.classList.remove('playing'));
+
+  const barSlots = document.querySelectorAll('.bar-slot');
+  if (barSlots[currentBar]) barSlots[currentBar].classList.add('playing');
+
+  const patKey = arrangement[currentBar];
+  if (patKey !== currentPatternKey) return;
+  const pat = patterns[patKey];
+  tracks.forEach((track, rowIdx) => {
+    const row = document.querySelectorAll('.track-row')[rowIdx];
+    if (!row) return;
+    const btn = row.querySelector(`.step[data-step="${currentStep}"]`);
+    const val = pat[track.id][currentStep];
+    const isOn = track.id === 'bass' ? (val !== null && val !== undefined) : !!val;
+    if (btn && isOn) btn.classList.add('playing');
+  });
+}
+
+function startPlayback() {
+  stopPlayback();
+  nextStepTime = audioCtx.currentTime + 0.05;
+  scheduleStepIndex = 0;
+  scheduleBarIndex = 0;
+  uiQueue = [];
+  schedulerLoop();
+  uiLoop();
+}
+
+function stopPlayback() {
+  if (schedulerHandle) clearTimeout(schedulerHandle);
+  if (uiRafHandle) cancelAnimationFrame(uiRafHandle);
+  schedulerHandle = null;
+  uiRafHandle = null;
+  uiQueue = [];
+  document.querySelectorAll('.step.playing').forEach(el => el.classList.remove('playing'));
+  document.querySelectorAll('.bar-slot.playing').forEach(el => el.classList.remove('playing'));
+}
+
+function togglePlay() {
+  isPlaying = !isPlaying;
+  const btn = document.getElementById('playBtn');
+  if (isPlaying) {
+    ensureAudio().then(() => {
+      btn.textContent = '⏸ 停止';
+      startPlayback();
+    });
+  } else {
+    btn.textContent = '▶ 8小節再生';
+    stopPlayback();
+  }
+}
+
+// ==================== 録音 ====================
+function toggleRecord() {
+  if (recordFormat === 'wav') toggleRecordWav();
+  else toggleRecordWebm();
+}
+
+function toggleRecordWebm() {
+  const btn = document.getElementById('recordBtn');
+  if (!isRecording) {
+    ensureAudio().then(() => {
+      const dest = audioCtx.createMediaStreamDestination();
+      outputGain.connect(dest);
+      mediaRecorder = new MediaRecorder(dest.stream);
+      recordedChunks = [];
+      mediaRecorder.ondataavailable = e => recordedChunks.push(e.data);
+      mediaRecorder.onstop = () => {
+        outputGain.disconnect(dest);
+        const blob = new Blob(recordedChunks, { type: 'audio/webm' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `8bar_acidjazz_${Date.now()}.webm`;
+        a.click();
+        document.getElementById('status').textContent = 'WebMファイルを書き出しました';
+      };
+      mediaRecorder.start();
+      isRecording = true;
+      btn.textContent = '■ 録音停止';
+      document.getElementById('status').textContent = '8小節をWebMで録音中...';
+    });
+  } else {
+    if (mediaRecorder) mediaRecorder.stop();
+    isRecording = false;
+    btn.textContent = '● 録音して保存';
+  }
+}
+
+function toggleRecordWav() {
+  const btn = document.getElementById('recordBtn');
+  if (!isRecording) {
+    ensureAudio().then(() => {
+      recordedSamples = [];
+      const bufferSize = 4096;
+      scriptNode = audioCtx.createScriptProcessor(bufferSize, 1, 1);
+      silentGain = audioCtx.createGain();
+      silentGain.gain.value = 0;
+
+      outputGain.connect(scriptNode);
+      scriptNode.connect(silentGain);
+      silentGain.connect(audioCtx.destination);
+
+      scriptNode.onaudioprocess = (e) => {
+        recordedSamples.push(new Float32Array(e.inputBuffer.getChannelData(0)));
+      };
+
+      isRecording = true;
+      btn.textContent = '■ 録音停止';
+      document.getElementById('status').textContent = '8小節をWAVで録音中...';
+    });
+  } else {
+    isRecording = false;
+    btn.textContent = '● 録音して保存';
+
+    if (scriptNode) {
+      scriptNode.onaudioprocess = null;
+      outputGain.disconnect(scriptNode);
+      scriptNode.disconnect();
+      if (silentGain) silentGain.disconnect();
+    }
+
+    const wavBlob = encodeWAV(recordedSamples, audioCtx.sampleRate);
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(wavBlob);
+    a.download = `8bar_acidjazz_${Date.now()}.wav`;
+    a.click();
+    document.getElementById('status').textContent = 'WAVファイルを書き出しました';
+  }
+}
+
+function encodeWAV(chunks, sampleRate) {
+  let totalLength = 0;
+  chunks.forEach(c => { totalLength += c.length; });
+  const merged = new Float32Array(totalLength);
+  let offset = 0;
+  chunks.forEach(c => { merged.set(c, offset); offset += c.length; });
+
+  const bytesPerSample = 2;
+  const buffer = new ArrayBuffer(44 + merged.length * bytesPerSample);
+  const view = new DataView(buffer);
+
+  function writeString(v, off, str) {
+    for (let i = 0; i < str.length; i++) v.setUint8(off + i, str.charCodeAt(i));
+  }
+
+  writeString(view, 0, 'RIFF');
+  view.setUint32(4, 36 + merged.length * bytesPerSample, true);
+  writeString(view, 8, 'WAVE');
+  writeString(view, 12, 'fmt ');
+  view.setUint32(16, 16, true);
+  view.setUint16(20, 1, true);
+  view.setUint16(22, 1, true);
+  view.setUint32(24, sampleRate, true);
+  view.setUint32(28, sampleRate * bytesPerSample, true);
+  view.setUint16(32, bytesPerSample, true);
+  view.setUint16(34, 16, true);
+  writeString(view, 36, 'data');
+  view.setUint32(40, merged.length * bytesPerSample, true);
+
+  let idx = 44;
+  for (let i = 0; i < merged.length; i++) {
+    let s = Math.max(-1, Math.min(1, merged[i]));
+    s = s < 0 ? s * 0x8000 : s * 0x7FFF;
+    view.setInt16(idx, s, true);
+    idx += 2;
+  }
+
+  return new Blob([view], { type: 'audio/wav' });
+}
+
+// ==================== 初期化 ====================
+function init() {
+  randomizeChordProgression();
+  generateAcidJazzGroove();
+  refreshAllUI();
+
+  document.getElementById('playBtn').onclick = togglePlay;
+  document.getElementById('recordBtn').onclick = toggleRecord;
+  document.getElementById('formatToggleBtn').onclick = () => {
+    if (isRecording) return;
+    recordFormat = recordFormat === 'wav' ? 'webm' : 'wav';
+    document.getElementById('formatToggleBtn').textContent = '形式: ' + (recordFormat === 'wav' ? 'WAV' : 'WebM');
+  };
+  document.getElementById('generateBtn').onclick = generateAcidJazzGroove;
+  document.getElementById('chordRandomBtn').onclick = randomizeChordProgression;
+  document.getElementById('vinylBtn').onclick = () => {
+    vinylOn = !vinylOn;
+    const btn = document.getElementById('vinylBtn');
+    btn.classList.toggle('on', vinylOn);
+    if (vinylNoiseGain) vinylNoiseGain.gain.value = vinylOn ? 0.018 : 0.0;
+  };
+  document.getElementById('clearBtn').onclick = () => {
+    PATTERN_KEYS.forEach(k => Object.keys(patterns[k]).forEach(t => {
+      patterns[k][t].fill(t === 'bass' ? null : false);
+    }));
+    arrangement = new Array(BAR_COUNT).fill('A');
+    refreshAllUI();
+  };
+  document.getElementById('bpmUp').onclick = () => { bpm = Math.min(160, bpm + 2); document.getElementById('bpmValue').textContent = bpm; updateSwingReadout(); };
+  document.getElementById('bpmDown').onclick = () => { bpm = Math.max(60, bpm - 2); document.getElementById('bpmValue').textContent = bpm; updateSwingReadout(); };
+  updateSwingReadout();
+
+  document.getElementById('status').textContent = 'アシッドジャズ風8小節を生成しました。パターンやアレンジを編集して自分好みにしてください！';
+}
+
+window.onload = init;
+</script>
+
+</body>
+</html>
